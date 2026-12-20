@@ -2060,6 +2060,7 @@
             else if (act === 'select') {
                 if (animId) cancelAnimationFrame(animId);
                 matchState = 'IDLE';
+                gameWrap.classList.remove('pseudo-fullscreen');
                 arenaStage.classList.add('hidden');
                 selectScreen.classList.remove('hidden');
                 pauseScreen.classList.add('hidden');
@@ -2082,9 +2083,28 @@
     });
 
     btnFullscreen.addEventListener('click', () => {
-        const target = arenaStage.classList.contains('hidden') ? document.documentElement : gameWrap;
-        if (!document.fullscreenElement) target.requestFullscreen?.().catch(() => {});
-        else document.exitFullscreen?.().catch(() => {});
+        const isStageVisible = !arenaStage.classList.contains('hidden');
+        const target = isStageVisible ? gameWrap : document.documentElement;
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+
+        if (gameWrap.classList.contains('pseudo-fullscreen')) {
+            gameWrap.classList.remove('pseudo-fullscreen');
+            return;
+        }
+
+        if (!fsEl) {
+            const req = target.requestFullscreen || target.webkitRequestFullscreen;
+            if (req) {
+                Promise.resolve(req.call(target)).catch(() => {
+                    if (isStageVisible) gameWrap.classList.add('pseudo-fullscreen');
+                });
+            } else if (isStageVisible) {
+                gameWrap.classList.add('pseudo-fullscreen');
+            }
+        } else {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+        }
     });
 
     // Tastiera

@@ -487,6 +487,10 @@ kbd {
   width: 100%;
   max-width: 1040px;
   aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: #0d0e17;
   border: 3px solid var(--huntrix-purple);
   border-radius: 12px;
@@ -501,6 +505,7 @@ kbd {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 .pause-btn {
@@ -801,12 +806,64 @@ kbd {
 /* ==========================================================================
    FULLSCREEN & RESPONSIVE
    ========================================================================== */
-.game-wrap:fullscreen {
+.game-wrap:fullscreen,
+.game-wrap:-webkit-full-screen,
+.game-wrap.pseudo-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
   max-width: none;
   width: 100vw;
   height: 100vh;
+  width: 100dvw;
+  height: 100dvh;
+  aspect-ratio: auto;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--huntrix-dark);
   border: none;
   border-radius: 0;
+  box-shadow: none;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+.game-wrap:fullscreen #arena-canvas,
+.game-wrap:-webkit-full-screen #arena-canvas,
+.game-wrap.pseudo-fullscreen #arena-canvas {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.game-wrap:fullscreen .pause-btn,
+.game-wrap:-webkit-full-screen .pause-btn,
+.game-wrap.pseudo-fullscreen .pause-btn {
+  top: max(12px, env(safe-area-inset-top, 12px));
+  right: max(12px, env(safe-area-inset-right, 12px));
+}
+
+.game-wrap:fullscreen .touch-controls,
+.game-wrap:-webkit-full-screen .touch-controls,
+.game-wrap.pseudo-fullscreen .touch-controls {
+  bottom: max(12px, env(safe-area-inset-bottom, 12px));
+  padding-left: max(16px, env(safe-area-inset-left, 16px));
+  padding-right: max(16px, env(safe-area-inset-right, 16px));
+}
+
+:fullscreen .arena-stage,
+:-webkit-full-screen .arena-stage {
+  min-height: calc(100dvh - 82px);
+  justify-content: center;
+}
+
+:fullscreen .arena-stage .game-wrap:not(:fullscreen),
+:-webkit-full-screen .arena-stage .game-wrap:not(:-webkit-full-screen) {
+  max-height: calc(100dvh - 100px);
+  width: min(100%, calc((100dvh - 100px) * 16 / 9));
 }
 
 @media (max-width: 860px) {
@@ -826,6 +883,13 @@ kbd {
   }
   .topbar-links a span {
     display: none;
+  }
+  .arena-main {
+    padding: 10px 8px 18px;
+  }
+  .arena-stage {
+    min-height: calc(100dvh - 96px);
+    justify-content: center;
   }
   .arcade-deck {
     display: none;
@@ -847,5 +911,27 @@ kbd {
   .act-btn.super {
     width: 50px;
     height: 50px;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .arena-topbar {
+    height: 46px;
+    padding: 0 12px;
+  }
+  .arena-main {
+    padding: 6px 10px;
+  }
+  .arena-stage {
+    min-height: calc(100dvh - 58px);
+    justify-content: center;
+  }
+  .arcade-deck {
+    display: none;
+  }
+  .game-wrap:not(:fullscreen):not(.pseudo-fullscreen) {
+    height: calc(100dvh - 60px);
+    width: min(100%, calc((100dvh - 60px) * 16 / 9));
+    max-width: 100%;
   }
 }
